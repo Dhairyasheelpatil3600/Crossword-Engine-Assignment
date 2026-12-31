@@ -66,11 +66,12 @@ class CreatorAgent:
                 [x.answer.upper() for x in trio if x is not c]) for c in trio)
         ))
 
-        selected = None
-        grid = None
-        attempts = 0
-        last_attempted_answers = []
-        for anchor in anchors:
+        # Build a diverse queue of complete eight-answer sets. The previous
+        # approach tried only one extra-word combination per anchor triple;
+        # that can waste all attempts on individually strong but unplaceable
+        # sets. Round-robin the best combinations from different topic anchors.
+        proposals = []
+        for anchor_index, anchor in enumerate(anchors):
             anchor_answers = {c.answer.upper() for c in anchor}
             remaining = [
                 c for c in pool
@@ -83,10 +84,6 @@ class CreatorAgent:
                 -c.familiarity,
                 c.answer
             ))
-
-            # Generate varied five-word sets instead of repeatedly testing
-            # only the first two combinations. Rank sets by total pairwise
-            # letter overlap, then prefer balanced word lengths.
             extras_pool = remaining[:14]
             extra_sets = list(combinations(extras_pool, 5))
 
@@ -103,21 +100,30 @@ class CreatorAgent:
                 return (-overlap, length_penalty, -familiarity)
 
             extra_sets.sort(key=set_score)
+            # Keep a few alternatives per anchor, then interleave below.
+            for rank, extra in enumerate(extra_sets[:8]):
+                combo = list(anchor) + list(extra)
+                answers = [c.answer.upper() for c in combo]
+                proposals.append((rank, anchor_index, set_score(extra), combo, answers))
 
-            # Spend one grid attempt on each distinct topic-anchor triple
-            # before revisiting the same anchor. This avoids using the whole
-            # budget on near-identical combinations from one topic selection.
-            if not extra_sets:
+        proposals.sort(key=lambda item: (item[0], item[1], item[2]))
+        selected = None
+        grid = None
+        attempts = 0
+        last_attempted_answers = []
+        seen_sets = set()
+        for _, _, _, combo, answers in proposals:
+            signature = tuple(sorted(answers))
+            if signature in seen_sets:
                 continue
+            seen_sets.add(signature)
+            if attempts >= self.MAX_GRID_ATTEMPTS:
+                break
             attempts += 1
-            combo = list(anchor) + list(extra_sets[0])
-            answers = [c.answer.upper() for c in combo]
             last_attempted_answers = answers.copy()
             try:
                 candidate_grid = build_grid(answers)
             except GridError:
-                if attempts >= self.MAX_GRID_ATTEMPTS:
-                    break
                 continue
             selected, grid = combo, candidate_grid
             break
