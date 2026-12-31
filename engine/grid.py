@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Iterable
 
 SIZE = 9
-SEARCH_BUDGET = 1800
+SEARCH_BUDGET = 1200
 MAX_SPOTS_PER_WORD = 18
 
 
@@ -260,22 +260,19 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
                     return result
         return None
 
-    # Try each possible seed independently. A single difficult seed must not
-    # consume the entire budget before other valid starting words are tested.
-    seed_positions = []
-    for row in (2, 3, 4, 5, 6):
-        for direction in ("across", "down"):
-            for col in range(SIZE):
-                seed_positions.append((row, col, direction))
-
+    # Share one total budget across every seed. Resetting the budget for
+    # every seed made difficult inputs take far too long. Try centered
+    # horizontal and vertical seeds for each word.
+    budget = [SEARCH_BUDGET]
     for first in sorted(words, key=lambda word: (-len(word), word)):
+        center = (SIZE - len(first)) // 2
+        seed_positions = (
+            (SIZE // 2, center, "across"),
+            (center, SIZE // 2, "down"),
+        )
         for row, col, direction in seed_positions:
-            if direction == "across":
-                if col + len(first) > SIZE:
-                    continue
-            elif row + len(first) > SIZE:
-                continue
-
+            if budget[0] <= 0:
+                break
             initial = CrosswordGrid()
             if not initial.can_place(first, row, col, direction, False):
                 continue
@@ -283,10 +280,12 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
             result = search(
                 initial,
                 [word for word in words if word != first],
-                [SEARCH_BUDGET],
+                budget,
             )
             if result is not None:
                 return result
+        if budget[0] <= 0:
+            break
 
     raise GridError(
         "No valid connected 9x9 layout found after testing multiple seed "
