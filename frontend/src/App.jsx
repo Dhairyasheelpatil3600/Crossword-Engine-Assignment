@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Activity, BarChart3, Bot, Grid3X3, LayoutDashboard, Newspaper, RefreshCw, Play, Users, CheckCircle2, XCircle} from 'lucide-react';
-const API='http://127.0.0.1:8000/api';
+const API='https://crossword-engine-assignment.onrender.com/api';
 async function request(path, options={}) { const r=await fetch(API+path,{headers:{'Content-Type':'application/json'},...options}); const data=await r.json(); if(!r.ok) throw new Error(data.detail||'Request failed'); return data; }
 export default function App(){
  const [page,setPage]=useState('overview'),[health,setHealth]=useState(false),[dashboard,setDashboard]=useState(null),[puzzles,setPuzzles]=useState([]),[news,setNews]=useState([]),[puzzle,setPuzzle]=useState(null),[answers,setAnswers]=useState({}),[results,setResults]=useState({}),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
