@@ -59,7 +59,7 @@ class CreatorAgent:
 
         # Prioritize balanced topic anchors, then choose remaining answers for
         # letter overlap and manageable lengths. Keep grid calls strictly bounded.
-        anchors = list(product(*(groups[t][:6] for t in self.REQUIRED_TOPICS)))
+        anchors = list(product(*(groups[t][:5] for t in self.REQUIRED_TOPICS)))
         anchors.sort(key=lambda trio: (
             -sum(c.familiarity for c in trio),
             -sum(self._compatibility(c.answer.upper(),
@@ -85,8 +85,8 @@ class CreatorAgent:
 
             # Only examine a small, ranked pool. Every attempted layout is
             # bounded by the grid search budget in engine/grid.py.
-            extras_pool = remaining[:10]
-            for extra in combinations(extras_pool, 5):
+            extras_pool = remaining[:8]
+            for extra in list(combinations(extras_pool, 5))[:2]:
                 attempts += 1
                 if attempts > self.MAX_GRID_ATTEMPTS:
                     break
