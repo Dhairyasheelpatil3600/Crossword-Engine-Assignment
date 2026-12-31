@@ -265,63 +265,61 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
         if not choices:
             return None
 
-        _, _, chosen, spots = min(
-            choices,
-            key=lambda item: (item[0], item[1], item[2]),
-        )
+        # Try constrained words in order, not only the single best one.
+        # This avoids rejecting a layout just because one word needs another
+        # word to be placed first to create a crossing.
+        choices.sort(key=lambda item: (item[0], item[1], item[2]))
 
-        for _, _, direction, r, c in spots:
-            if budget[0] <= 0:
-                break
+        for _, _, chosen, spots in choices:
+            for _, _, direction, r, c in spots:
+                if budget[0] <= 0:
+                    return None
 
-            nxt = CrosswordGrid()
-            nxt.cells = [row[:] for row in grid.cells]
-            nxt.placements = grid.placements[:]
+                nxt = CrosswordGrid()
+                nxt.cells = [row[:] for row in grid.cells]
+                nxt.placements = grid.placements[:]
+                nxt.place(chosen, r, c, direction)
 
-            nxt.place(chosen, r, c, direction)
-
-            result = search(
-                nxt,
-                [w for w in remaining if w != chosen],
-                budget,
-            )
-
-            if result is not None:
-                return result
+                result = search(
+                    nxt,
+                    [w for w in remaining if w != chosen],
+                    budget,
+                )
+                if result is not None:
+                    return result
 
         return None
 
-    first = words[0]
-    starts = []
-
-    for direction in ("across", "down"):
-        for r in range(SIZE):
-            for c in range(SIZE):
-                starts.append((
-                    abs(r - 4) + abs(c - 4),
-                    direction,
-                    r,
-                    c,
-                ))
-
-    starts.sort()
     budget = [SEARCH_BUDGET]
 
-    for _, direction, r, c in starts:
+    # Any answer may be the best seed for a connected layout. Try each
+    # possible seed while sharing one global search budget.
+    for first in words:
+        remaining = [word for word in words if word != first]
+        starts = []
+        for direction in ("across", "down"):
+            for r in range(SIZE):
+                for c in range(SIZE):
+                    starts.append((
+                        abs(r - 4) + abs(c - 4),
+                        direction,
+                        r,
+                        c,
+                    ))
+        starts.sort()
+
+        for _, direction, r, c in starts:
+            if budget[0] <= 0:
+                break
+            initial = CrosswordGrid()
+            if not initial.can_place(first, r, c, direction, False):
+                continue
+            initial.place(first, r, c, direction, False)
+            result = search(initial, remaining, budget)
+            if result is not None:
+                return result
         if budget[0] <= 0:
             break
-
-        initial = CrosswordGrid()
-
-        if not initial.can_place(first, r, c, direction, False):
-            continue
-
-        initial.place(first, r, c, direction, False)
-
-        result = search(initial, words[1:], budget)
-
-        if result is not None:
-            return result
 
     raise GridError(
         "No valid connected 9x9 layout found. "
