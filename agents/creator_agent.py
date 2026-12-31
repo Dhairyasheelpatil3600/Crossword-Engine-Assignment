@@ -12,7 +12,7 @@ class CreatorAgent:
     """Build a dated, source-backed eight-entry puzzle with bounded search."""
 
     REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
-    MAX_GRID_ATTEMPTS = 40
+    MAX_GRID_ATTEMPTS = 12
 
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
