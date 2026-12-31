@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from typing import Iterable
 
 SIZE = 9
-SEARCH_BUDGET = 1200
-MAX_SPOTS_PER_WORD = 18
+SEARCH_BUDGET = 5000
+MAX_SPOTS_PER_WORD = 36
 
 
 @dataclass(frozen=True)
@@ -260,17 +260,19 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
                     return result
         return None
 
-    # Share one total budget across every seed. Resetting the budget for
-    # every seed made difficult inputs take far too long. Try centered
-    # horizontal and vertical seeds for each word.
+    # Share one bounded budget across all seeds, but explore every legal
+    # starting position rather than only the exact center. Different word
+    # sets often need an off-center first entry to fit all crossings.
     budget = [SEARCH_BUDGET]
     for first in sorted(words, key=lambda word: (-len(word), word)):
-        center = (SIZE - len(first)) // 2
-        seed_positions = (
-            (SIZE // 2, center, "across"),
-            (center, SIZE // 2, "down"),
-        )
-        for row, col, direction in seed_positions:
+        seed_positions = []
+        for direction in ("across", "down"):
+            for row in range(SIZE):
+                for col in range(SIZE):
+                    initial_center_distance = abs(row - SIZE // 2) + abs(col - SIZE // 2)
+                    seed_positions.append((initial_center_distance, row, col, direction))
+        seed_positions.sort()
+        for _, row, col, direction in seed_positions:
             if budget[0] <= 0:
                 break
             initial = CrosswordGrid()
