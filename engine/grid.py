@@ -195,133 +195,84 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
     ):
         raise GridError("Answers must contain 3 to 9 A-Z letters")
 
-    # Put words with fewer possible intersections first.
-    words.sort(key=lambda w: (-len(w), w))
-
-    def candidates(grid, word):
-        found = []
-
-        for direction in ("down", "across"):
-            for r in range(SIZE):
-                for c in range(SIZE):
-                    if not grid.can_place(word, r, c, direction):
+    def candidates(grid: CrosswordGrid, word: str):
+        """Generate only placements that cross an existing letter."""
+        found = set()
+        for r in range(SIZE):
+            for c in range(SIZE):
+                existing = grid.cells[r][c]
+                if existing == "#":
+                    continue
+                for index, letter in enumerate(word):
+                    if letter != existing:
                         continue
+                    # Overlay this letter at the occupied cell in both directions.
+                    for direction, dr, dc in (("across", 0, 1), ("down", 1, 0)):
+                        row, col = r - index * dr, c - index * dc
+                        if grid.can_place(word, row, col, direction):
+                            placement = Placement(word, row, col, direction)
+                            coords = grid._coords(placement)
+                            crossings = sum(
+                                grid.cells[y][x] == ch
+                                for (y, x), ch in zip(coords, word)
+                            )
+                            found.add((
+                                -crossings,
+                                abs(row - 4) + abs(col - 4),
+                                direction,
+                                row,
+                                col,
+                            ))
+        return sorted(found)[:MAX_SPOTS_PER_WORD]
 
-                    p = Placement(word, r, c, direction)
+    def valid_final(grid: CrosswordGrid):
+        actual = sorted(entry["answer"] for entry in grid.entries())
+        return actual == sorted(words) and len(actual) == 8 and len(grid.placements) == 8
 
-                    crossings = sum(
-                        grid.cells[y][x] == ch
-                        for (y, x), ch in zip(
-                            grid._coords(p), word
-                        )
-                    )
-
-                    found.append((
-                        -crossings,
-                        abs(r - 4) + abs(c - 4),
-                        direction,
-                        r,
-                        c,
-                    ))
-
-        found.sort()
-        return found[:MAX_SPOTS_PER_WORD]
-
-    def valid_final(grid):
-        actual = sorted(
-            entry["answer"] for entry in grid.entries()
-        )
-
-        return (
-            actual == sorted(words)
-            and len(actual) == 8
-            and len(grid.placements) == 8
-        )
-
-    def search(grid, remaining, budget):
+    def search(grid: CrosswordGrid, remaining: list[str], budget: list[int]):
         if budget[0] <= 0:
             return None
-
         budget[0] -= 1
 
         if not remaining:
             return grid if valid_final(grid) else None
 
         choices = []
-
         for word in remaining:
             spots = candidates(grid, word)
-
-            # Do not immediately abandon the branch:
-            # another word may be placed first and create a crossing.
             if spots:
-                choices.append((
-                    len(spots),
-                    -len(word),
-                    word,
-                    spots,
-                ))
+                choices.append((len(spots), -len(word), word, spots))
 
         if not choices:
             return None
 
-        # Try constrained words in order, not only the single best one.
-        # This avoids rejecting a layout just because one word needs another
-        # word to be placed first to create a crossing.
         choices.sort(key=lambda item: (item[0], item[1], item[2]))
-
         for _, _, chosen, spots in choices:
-            for _, _, direction, r, c in spots:
+            for _, _, direction, row, col in spots:
                 if budget[0] <= 0:
                     return None
-
                 nxt = CrosswordGrid()
-                nxt.cells = [row[:] for row in grid.cells]
+                nxt.cells = [line[:] for line in grid.cells]
                 nxt.placements = grid.placements[:]
-                nxt.place(chosen, r, c, direction)
-
-                result = search(
-                    nxt,
-                    [w for w in remaining if w != chosen],
-                    budget,
-                )
+                nxt.place(chosen, row, col, direction)
+                result = search(nxt, [w for w in remaining if w != chosen], budget)
                 if result is not None:
                     return result
-
         return None
 
     budget = [SEARCH_BUDGET]
-
-    # Any answer may be the best seed for a connected layout. Try each
-    # possible seed while sharing one global search budget.
-    for first in words:
-        remaining = [word for word in words if word != first]
-        starts = []
-        for direction in ("across", "down"):
-            for r in range(SIZE):
-                for c in range(SIZE):
-                    starts.append((
-                        abs(r - 4) + abs(c - 4),
-                        direction,
-                        r,
-                        c,
-                    ))
-        starts.sort()
-
-        for _, direction, r, c in starts:
-            if budget[0] <= 0:
-                break
-            initial = CrosswordGrid()
-            if not initial.can_place(first, r, c, direction, False):
-                continue
-            initial.place(first, r, c, direction, False)
-            result = search(initial, remaining, budget)
-            if result is not None:
-                return result
+    # Center the first entry to leave room for crossings in every direction.
+    for first in sorted(words, key=lambda word: (-len(word), word)):
+        initial = CrosswordGrid()
+        row, col = 4, max(0, (SIZE - len(first)) // 2)
+        initial.place(first, row, col, "across", False)
+        result = search(initial, [word for word in words if word != first], budget)
+        if result is not None:
+            return result
         if budget[0] <= 0:
             break
 
     raise GridError(
-        "No valid connected 9x9 layout found. "
-        f"Search nodes remaining: {budget[0]}"
+        "No valid connected 9x9 layout found within the search budget. "
+        "Try a different set of source-backed answers."
     )
