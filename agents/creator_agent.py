@@ -115,7 +115,7 @@ class CreatorAgent:
             proposal for proposal in proposals
             if proposal[1] < anchor_limit
         ]
-        proposals.sort(key=lambda item: (item[1], item[0], item[2]))
+        proposals.sort(key=lambda item: (item[0], item[1], item[2]))
         selected = None
         grid = None
         attempts = 0
