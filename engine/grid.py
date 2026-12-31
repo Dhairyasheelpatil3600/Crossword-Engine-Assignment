@@ -260,19 +260,35 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
                     return result
         return None
 
-    budget = [SEARCH_BUDGET]
-    # Center the first entry to leave room for crossings in every direction.
+    # Try each possible seed independently. A single difficult seed must not
+    # consume the entire budget before other valid starting words are tested.
+    seed_positions = []
+    for row in (2, 3, 4, 5, 6):
+        for direction in ("across", "down"):
+            for col in range(SIZE):
+                seed_positions.append((row, col, direction))
+
     for first in sorted(words, key=lambda word: (-len(word), word)):
-        initial = CrosswordGrid()
-        row, col = 4, max(0, (SIZE - len(first)) // 2)
-        initial.place(first, row, col, "across", False)
-        result = search(initial, [word for word in words if word != first], budget)
-        if result is not None:
-            return result
-        if budget[0] <= 0:
-            break
+        for row, col, direction in seed_positions:
+            if direction == "across":
+                if col + len(first) > SIZE:
+                    continue
+            elif row + len(first) > SIZE:
+                continue
+
+            initial = CrosswordGrid()
+            if not initial.can_place(first, row, col, direction, False):
+                continue
+            initial.place(first, row, col, direction, False)
+            result = search(
+                initial,
+                [word for word in words if word != first],
+                [SEARCH_BUDGET],
+            )
+            if result is not None:
+                return result
 
     raise GridError(
-        "No valid connected 9x9 layout found within the search budget. "
-        "Try a different set of source-backed answers."
+        "No valid connected 9x9 layout found after testing multiple seed "
+        "words and positions. Try a different set of source-backed answers."
     )
