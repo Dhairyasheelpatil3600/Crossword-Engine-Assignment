@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from typing import Iterable
 
 SIZE = 9
-SEARCH_BUDGET = 12000
-MAX_SPOTS_PER_WORD = 30
+SEARCH_BUDGET = 1800
+MAX_SPOTS_PER_WORD = 18
 
 
 @dataclass(frozen=True)
