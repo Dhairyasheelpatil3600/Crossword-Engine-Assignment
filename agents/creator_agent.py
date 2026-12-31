@@ -69,6 +69,7 @@ class CreatorAgent:
         selected = None
         grid = None
         attempts = 0
+        last_attempted_answers = []
         for anchor in anchors:
             anchor_answers = {c.answer.upper() for c in anchor}
             remaining = [
@@ -123,7 +124,7 @@ class CreatorAgent:
         if selected is None or grid is None:
             raise GridError(
                 f"No compatible eight-word layout found after {attempts} bounded attempts "
-                f"for {news_date}. Add more same-day articles or improve candidate coverage."
+                f"for {news_date}. Last attempted answers: {last_attempted_answers}. Add more same-day articles or improve candidate coverage."
             )
 
         by_answer = {c.answer.upper(): c for c in selected}
