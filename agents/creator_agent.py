@@ -12,7 +12,7 @@ class CreatorAgent:
     """Build a dated, source-backed eight-entry puzzle with bounded search."""
 
     REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
-    MAX_GRID_ATTEMPTS = 40
+    MAX_GRID_ATTEMPTS = 80
 
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
@@ -84,7 +84,7 @@ class CreatorAgent:
                 -c.familiarity,
                 c.answer
             ))
-            extras_pool = remaining[:14]
+            extras_pool = remaining[:18]
             extra_sets = list(combinations(extras_pool, 5))
 
             def set_score(extra):
@@ -95,13 +95,23 @@ class CreatorAgent:
                     for i in range(len(answers))
                     for j in range(i + 1, len(answers))
                 )
+                # Avoid near-duplicate singular/plural variants that consume
+                # two entries but usually make poor crossword combinations.
+                near_duplicates = sum(
+                    1 for i in range(len(answers))
+                    for j in range(i + 1, len(answers))
+                    if (answers[i] + "S" == answers[j]
+                        or answers[j] + "S" == answers[i]
+                        or (len(answers[i]) > 4 and len(answers[j]) > 4
+                            and answers[i][:-1] == answers[j][:-1]))
+                )
                 length_penalty = sum(abs(len(answer) - 5) for answer in answers)
                 familiarity = sum(c.familiarity for c in all_candidates)
-                return (-overlap, length_penalty, -familiarity)
+                return (near_duplicates * 100 - overlap, length_penalty, -familiarity)
 
             extra_sets.sort(key=set_score)
             # Keep a few alternatives per anchor, then interleave below.
-            for rank, extra in enumerate(extra_sets[:12]):
+            for rank, extra in enumerate(extra_sets[:20]):
                 combo = list(anchor) + list(extra)
                 answers = [c.answer.upper() for c in combo]
                 proposals.append((rank, anchor_index, set_score(extra), combo, answers))
@@ -110,7 +120,7 @@ class CreatorAgent:
         # Sorting rank-first previously spent the entire 40-attempt budget
         # testing rank-0 combinations from 40 different anchors, so the
         # advertised alternative combinations were never reached.
-        anchor_limit = 20
+        anchor_limit = 32
         proposals = [
             proposal for proposal in proposals
             if proposal[1] < anchor_limit
