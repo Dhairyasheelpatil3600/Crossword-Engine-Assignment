@@ -102,20 +102,23 @@ class CreatorAgent:
                 return (-overlap, length_penalty, -familiarity)
 
             extra_sets.sort(key=set_score)
-            for extra in extra_sets:
-                attempts += 1
-                if attempts > self.MAX_GRID_ATTEMPTS:
+
+            # Spend one grid attempt on each distinct topic-anchor triple
+            # before revisiting the same anchor. This avoids using the whole
+            # budget on near-identical combinations from one topic selection.
+            if not extra_sets:
+                continue
+            attempts += 1
+            combo = list(anchor) + list(extra_sets[0])
+            answers = [c.answer.upper() for c in combo]
+            try:
+                candidate_grid = build_grid(answers)
+            except GridError:
+                if attempts >= self.MAX_GRID_ATTEMPTS:
                     break
-                combo = list(anchor) + list(extra)
-                answers = [c.answer.upper() for c in combo]
-                try:
-                    candidate_grid = build_grid(answers)
-                except GridError:
-                    continue
-                selected, grid = combo, candidate_grid
-                break
-            if selected is not None or attempts >= self.MAX_GRID_ATTEMPTS:
-                break
+                continue
+            selected, grid = combo, candidate_grid
+            break
 
         if selected is None or grid is None:
             raise GridError(
