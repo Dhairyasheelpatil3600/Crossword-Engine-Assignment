@@ -83,10 +83,26 @@ class CreatorAgent:
                 c.answer
             ))
 
-            # Only examine a small, ranked pool. Every attempted layout is
-            # bounded by the grid search budget in engine/grid.py.
-            extras_pool = remaining[:8]
-            for extra in list(combinations(extras_pool, 5))[:2]:
+            # Generate varied five-word sets instead of repeatedly testing
+            # only the first two combinations. Rank sets by total pairwise
+            # letter overlap, then prefer balanced word lengths.
+            extras_pool = remaining[:14]
+            extra_sets = list(combinations(extras_pool, 5))
+
+            def set_score(extra):
+                all_candidates = list(anchor) + list(extra)
+                answers = [c.answer.upper() for c in all_candidates]
+                overlap = sum(
+                    len(set(answers[i]) & set(answers[j]))
+                    for i in range(len(answers))
+                    for j in range(i + 1, len(answers))
+                )
+                length_penalty = sum(abs(len(answer) - 5) for answer in answers)
+                familiarity = sum(c.familiarity for c in all_candidates)
+                return (-overlap, length_penalty, -familiarity)
+
+            extra_sets.sort(key=set_score)
+            for extra in extra_sets:
                 attempts += 1
                 if attempts > self.MAX_GRID_ATTEMPTS:
                     break
