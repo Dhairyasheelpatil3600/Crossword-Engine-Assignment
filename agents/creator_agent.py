@@ -112,6 +112,7 @@ class CreatorAgent:
             attempts += 1
             combo = list(anchor) + list(extra_sets[0])
             answers = [c.answer.upper() for c in combo]
+            last_attempted_answers = answers.copy()
             try:
                 candidate_grid = build_grid(answers)
             except GridError:
