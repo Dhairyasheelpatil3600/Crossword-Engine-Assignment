@@ -21,7 +21,7 @@ python -m unittest discover -s tests -v
 ```
 
 ## News data
-Place real dated article batches at `data/news/YYYY-MM-DD.json`. Format and assignment details are described below in this file's previous README history and in `README_INTEGRATED.md`. The ZIP currently includes a dated news batch for 2026-12-26 and the supplied sample puzzle for immediate UI testing. The sample puzzle is not a substitute for the required five training rounds and three final unseen-date runs.
+Place real dated article batches at `data/news/YYYY-MM-DD.json`. Format and assignment details are described below in this file's previous README history and in `README_INTEGRATED.md`. The repository currently includes a dated news batch for 2026-12-26 and a sample puzzle for UI testing. The sample puzzle is not a substitute for the required five training rounds and three final unseen-date runs. Do not fabricate article batches or change their publication dates to make a run pass. The NewsAPI account must permit access to each requested historical date; otherwise supply genuine article JSON files in the documented format.
 
 ## Architecture
 - `agents/`: creator and persona player agents
