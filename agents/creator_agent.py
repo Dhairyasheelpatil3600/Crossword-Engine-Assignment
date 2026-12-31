@@ -1,7 +1,6 @@
-
 from __future__ import annotations
 
-from itertools import combinations
+from itertools import combinations, product
 
 from engine.candidates import extract_candidates
 from engine.clues import generate_clue
@@ -10,128 +9,113 @@ from learning.adaptive_optimizer import Strategy
 
 
 class CreatorAgent:
+    """Build a dated, source-backed eight-entry puzzle with bounded search."""
+
+    REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
+    MAX_GRID_ATTEMPTS = 40
+
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
 
-    def create(self, articles, puzzle_id: str, news_date: str) -> dict:
-        pool = extract_candidates(articles, self.strategy)
+    @staticmethod
+    def _compatibility(answer: str, others: list[str]) -> int:
+        # A quick upper-bound signal: words sharing more distinct letters
+        # generally offer more possible crossing points.
+        letters = set(answer)
+        return sum(len(letters.intersection(set(other))) for other in others if other != answer)
 
-        # Remove duplicate and invalid answers.
+    def create(self, articles, puzzle_id: str, news_date: str) -> dict:
+        # Never mix stories from adjacent dates into a daily puzzle.
+        dated_articles = [
+            article for article in articles
+            if article.published_date == news_date
+            and article.url.startswith("http")
+            and article.title.strip()
+        ]
+        if not dated_articles:
+            raise ValueError(f"No valid source articles found for {news_date}.")
+
+        pool = extract_candidates(dated_articles, self.strategy)
         unique = {}
         for candidate in pool:
             answer = candidate.answer.upper()
             if 3 <= len(answer) <= 8 and answer.isalpha():
                 unique.setdefault(answer, candidate)
-
         pool = list(unique.values())
 
-        required = ["sports", "entertainment", "current_affairs"]
-
         groups = {
-            topic: [c for c in pool if c.topic == topic][:20]
-            for topic in required
+            topic: sorted(
+                (c for c in pool if c.topic == topic),
+                key=lambda c: (-c.familiarity, abs(len(c.answer) - 5), c.answer)
+            )[:8]
+            for topic in self.REQUIRED_TOPICS
         }
-
-        if any(not groups[topic] for topic in required):
+        if any(not groups[topic] for topic in self.REQUIRED_TOPICS):
+            missing = [topic for topic in self.REQUIRED_TOPICS if not groups[topic]]
             raise ValueError(
-                "Not enough candidates for all required topics."
+                "Not enough same-day source-backed candidates for required topics: "
+                + ", ".join(missing)
             )
 
-        def compatibility(word, others):
-            return sum(
-                len(set(word) & set(other))
-                for other in others if word != other
-            )
+        # Prioritize balanced topic anchors, then choose remaining answers for
+        # letter overlap and manageable lengths. Keep grid calls strictly bounded.
+        anchors = list(product(*(groups[t][:6] for t in self.REQUIRED_TOPICS)))
+        anchors.sort(key=lambda trio: (
+            -sum(c.familiarity for c in trio),
+            -sum(self._compatibility(c.answer.upper(),
+                [x.answer.upper() for x in trio if x is not c]) for c in trio)
+        ))
 
         selected = None
         grid = None
         attempts = 0
+        for anchor in anchors:
+            anchor_answers = {c.answer.upper() for c in anchor}
+            remaining = [
+                c for c in pool
+                if c.answer.upper() not in anchor_answers
+            ]
+            anchor_words = [c.answer.upper() for c in anchor]
+            remaining.sort(key=lambda c: (
+                -self._compatibility(c.answer.upper(), anchor_words),
+                abs(len(c.answer) - 5),
+                -c.familiarity,
+                c.answer
+            ))
 
-        # Search for a compatible set of eight answers.
-        for sports in groups["sports"][:10]:
-            for entertainment in groups["entertainment"][:10]:
-                for affairs in groups["current_affairs"][:10]:
-
-                    base = [sports, entertainment, affairs]
-                    base_answers = {
-                        candidate.answer.upper()
-                        for candidate in base
-                    }
-
-                    remaining = [
-                        candidate for candidate in pool
-                        if candidate.answer.upper() not in base_answers
-                    ]
-
-                    remaining.sort(
-                        key=lambda candidate: -compatibility(
-                            candidate.answer.upper(),
-                            [
-                                item.answer.upper()
-                                for item in base
-                            ]
-                        )
-                    )
-
-                    for extra in combinations(remaining[:10], 5):
-                        attempts += 1
-
-                        if attempts > 300:
-                            break
-
-                        combo = base + list(extra)
-
-                        try:
-                            candidate_grid = build_grid(
-                                [
-                                    candidate.answer.upper()
-                                    for candidate in combo
-                                ]
-                            )
-
-                            selected = combo
-                            grid = candidate_grid
-                            break
-
-                        except GridError:
-                            continue
-
-                    if selected is not None or attempts > 300:
-                        break
-
-                if selected is not None or attempts > 300:
+            # Only examine a small, ranked pool. Every attempted layout is
+            # bounded by the grid search budget in engine/grid.py.
+            extras_pool = remaining[:10]
+            for extra in combinations(extras_pool, 5):
+                attempts += 1
+                if attempts > self.MAX_GRID_ATTEMPTS:
                     break
-
-            if selected is not None or attempts > 300:
+                combo = list(anchor) + list(extra)
+                answers = [c.answer.upper() for c in combo]
+                try:
+                    candidate_grid = build_grid(answers)
+                except GridError:
+                    continue
+                selected, grid = combo, candidate_grid
+                break
+            if selected is not None or attempts >= self.MAX_GRID_ATTEMPTS:
                 break
 
-        # Validate before accessing grid methods.
         if selected is None or grid is None:
             raise GridError(
-                f"No compatible word combination found "
-                f"after {attempts} attempts."
+                f"No compatible eight-word layout found after {attempts} bounded attempts "
+                f"for {news_date}. Add more same-day articles or improve candidate coverage."
             )
 
-        by_answer = {
-            candidate.answer.upper(): candidate
-            for candidate in selected
-        }
-
-        words = []
-        private_context = {}
-
+        by_answer = {c.answer.upper(): c for c in selected}
+        words, private_context = [], {}
         for entry in grid.entries():
             candidate = by_answer[entry["answer"].upper()]
-
             clue = generate_clue(
-                candidate.answer,
-                candidate.evidence,
-                candidate.clue,
+                candidate.answer, candidate.evidence, candidate.clue,
                 self.strategy.clue_directness
             )
-
             word_id = entry["id"]
-
             words.append({
                 **entry,
                 "clue": clue,
@@ -142,7 +126,6 @@ class CreatorAgent:
                     "published_date": candidate.article.published_date
                 }
             })
-
             private_context[word_id] = {
                 "title": candidate.article.title,
                 "description": candidate.article.description,
