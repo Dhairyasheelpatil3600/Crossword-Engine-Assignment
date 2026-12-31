@@ -106,7 +106,16 @@ class CreatorAgent:
                 answers = [c.answer.upper() for c in combo]
                 proposals.append((rank, anchor_index, set_score(extra), combo, answers))
 
-        proposals.sort(key=lambda item: (item[0], item[1], item[2]))
+        # Interleave alternatives within a smaller set of strong anchors.
+        # Sorting rank-first previously spent the entire 40-attempt budget
+        # testing rank-0 combinations from 40 different anchors, so the
+        # advertised alternative combinations were never reached.
+        anchor_limit = 10
+        proposals = [
+            proposal for proposal in proposals
+            if proposal[1] < anchor_limit
+        ]
+        proposals.sort(key=lambda item: (item[1], item[0], item[2]))
         selected = None
         grid = None
         attempts = 0
