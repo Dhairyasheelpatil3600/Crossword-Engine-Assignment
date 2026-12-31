@@ -12,7 +12,7 @@ class CreatorAgent:
     """Build a dated, source-backed eight-entry puzzle with bounded search."""
 
     REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
-    MAX_GRID_ATTEMPTS = 80
+    MAX_GRID_ATTEMPTS = 100
 
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
@@ -47,7 +47,7 @@ class CreatorAgent:
             topic: sorted(
                 (c for c in pool if c.topic == topic),
                 key=lambda c: (-c.familiarity, abs(len(c.answer) - 5), c.answer)
-            )[:8]
+            )[:12]
             for topic in self.REQUIRED_TOPICS
         }
         if any(not groups[topic] for topic in self.REQUIRED_TOPICS):
@@ -84,7 +84,7 @@ class CreatorAgent:
                 -c.familiarity,
                 c.answer
             ))
-            extras_pool = remaining[:18]
+            extras_pool = remaining[:20]
             extra_sets = list(combinations(extras_pool, 5))
 
             def set_score(extra):
@@ -120,7 +120,7 @@ class CreatorAgent:
         # Sorting rank-first previously spent the entire 40-attempt budget
         # testing rank-0 combinations from 40 different anchors, so the
         # advertised alternative combinations were never reached.
-        anchor_limit = 32
+        anchor_limit = 48
         proposals = [
             proposal for proposal in proposals
             if proposal[1] < anchor_limit
