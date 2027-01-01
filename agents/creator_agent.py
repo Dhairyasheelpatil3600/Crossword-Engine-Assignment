@@ -100,18 +100,31 @@ class CreatorAgent:
                     for i in range(len(answers))
                     for j in range(i + 1, len(answers))
                 )
-                # Avoid near-duplicate singular/plural variants that consume
-                # two entries but usually make poor crossword combinations.
-                near_duplicates = sum(
-                    1 for i in range(len(answers))
-                    for j in range(i + 1, len(answers))
-                    if (answers[i] + "S" == answers[j]
-                        or answers[j] + "S" == answers[i]
-                        or (len(answers[i]) > 4 and len(answers[j]) > 4
-                            and answers[i][:-1] == answers[j][:-1]))
-                )
+                # Penalize morphological and spelling-near-duplicates: they
+                # consume slots without adding much useful crossing variety.
+                near_duplicates = 0
+                for i in range(len(answers)):
+                    for j in range(i + 1, len(answers)):
+                        a, b = answers[i], answers[j]
+                        if a + "S" == b or b + "S" == a:
+                            near_duplicates += 1
+                        elif min(len(a), len(b)) >= 5:
+                            common_prefix = 0
+                            for x, y in zip(a, b):
+                                if x != y:
+                                    break
+                                common_prefix += 1
+                            common_suffix = 0
+                            for x, y in zip(a[::-1], b[::-1]):
+                                if x != y:
+                                    break
+                                common_suffix += 1
+                            if max(common_prefix, common_suffix) >= 4:
+                                near_duplicates += 1
                 length_penalty = sum(abs(len(answer) - 5) for answer in answers)
                 familiarity = sum(c.familiarity for c in all_candidates)
+                # Prefer sets with many shared letters, balanced lengths and
+                # fewer near-duplicates. Familiarity breaks close ties only.
                 return (near_duplicates * 100 - overlap, length_penalty, -familiarity)
 
             extra_sets.sort(key=set_score)
@@ -121,12 +134,10 @@ class CreatorAgent:
                 answers = [c.answer.upper() for c in combo]
                 proposals.append((rank, anchor_index, set_score(extra), combo, answers))
 
-        # Interleave alternatives within a smaller set of strong anchors.
-        # Sorting rank-first previously spent the entire 40-attempt budget
-        # testing rank-0 combinations from 40 different anchors, so the
-        # advertised alternative combinations were never reached.
+        # Rank complete sets by actual crossing potential first, rather than
+        # allowing familiarity-ranked anchors to dominate the search.
         anchor_limit = 256
-        proposals.sort(key=lambda item: (item[0], item[1], item[2]))
+        proposals.sort(key=lambda item: (item[2], item[0], item[1]))
         selected = None
         grid = None
         attempts = 0
