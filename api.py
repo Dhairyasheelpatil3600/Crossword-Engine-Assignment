@@ -77,6 +77,37 @@ def puzzles():
         out.append({'puzzle_id':raw.get('puzzle_id',f.stem),'news_date':raw.get('news_date'),'word_count':len(raw.get('words',[])),'plays':raw.get('plays',[])})
     return out
 
+@app.get('/api/assignment/readiness')
+def assignment_readiness():
+    """Report real final-puzzle validation without inventing or altering results."""
+    expected_dates = ['2026-12-27', '2026-12-28', '2026-12-31']
+    expected_personas = {'sports_fan', 'entertainment_fan', 'current_affairs_fan'}
+    reports = []
+    for index, expected_date in enumerate(expected_dates, 1):
+        path = PUZZLES / f'final-{index}.json'
+        if not path.exists():
+            reports.append({'puzzle_id': f'final-{index}', 'expected_date': expected_date,
+                            'exists': False, 'valid': False, 'errors': ['Puzzle file is missing.']})
+            continue
+        raw = read_json(path, {})
+        errors = check(raw)
+        plays = raw.get('plays', [])
+        personas = {p.get('persona') for p in plays if isinstance(p, dict)}
+        if raw.get('news_date') != expected_date:
+            errors.append(f"Expected news_date {expected_date}, found {raw.get('news_date')}.")
+        if personas != expected_personas:
+            errors.append('Missing genuine play records for one or more required personas.')
+        for play in plays:
+            if play.get('persona') in expected_personas and not 5 <= int(play.get('words_solved', 0)) <= 6:
+                errors.append(f"{play.get('persona')} solved {play.get('words_solved', 0)}/8; target is 5–6.")
+        reports.append({'puzzle_id': raw.get('puzzle_id', f'final-{index}'),
+                        'expected_date': expected_date, 'actual_date': raw.get('news_date'),
+                        'exists': True, 'valid': not errors, 'errors': errors})
+    ready = all(item['valid'] for item in reports)
+    return {'ready_for_submission': ready, 'required_dates': expected_dates,
+            'puzzles': reports,
+            'note': 'This endpoint reports stored data only; it does not fabricate persona plays or validate article contents.'}
+
 @app.get('/api/puzzles/latest')
 def latest():
     # Prefer assignment final outputs over the UI-only sample puzzle.
