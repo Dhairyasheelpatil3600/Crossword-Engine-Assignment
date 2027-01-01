@@ -39,7 +39,7 @@ def safe_puzzle(raw: dict):
     # Never expose the answer field or the private article context to the browser.
     words=[]
     for w in raw.get('words', []):
-        words.append({k:v for k,v in w.items() if k != 'answer'})
+        words.append({**{k:v for k,v in w.items() if k != 'answer'}, 'answer_length': len(str(w.get('answer', '')))})
     grid=[''.join('#' if c == '#' else '.' for c in row) for row in raw.get('grid', [])]
     return {'puzzle_id':raw.get('puzzle_id'), 'news_date':raw.get('news_date'), 'grid':grid, 'words':words, 'plays':raw.get('plays',[])}
 
