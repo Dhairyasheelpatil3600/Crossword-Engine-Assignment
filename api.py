@@ -79,9 +79,16 @@ def puzzles():
 
 @app.get('/api/puzzles/latest')
 def latest():
-    fs=puzzle_files()
-    if not fs: raise HTTPException(404,'No generated puzzles yet. Add dated news and generate a puzzle first.')
-    return safe_puzzle(read_json(fs[-1],{}))
+    # Prefer assignment final outputs over the UI-only sample puzzle.
+    fs = puzzle_files()
+    final_files = sorted(
+        (p for p in fs if p.stem.startswith('final-')),
+        key=lambda p: p.stem
+    )
+    candidates = final_files or [p for p in fs if p.stem != 'sample']
+    if not candidates:
+        raise HTTPException(404, 'No generated puzzle is available. Add dated news and generate a puzzle first.')
+    return safe_puzzle(read_json(candidates[-1], {}))
 
 @app.get('/api/puzzles/{puzzle_id}')
 def get_puzzle(puzzle_id: str):
