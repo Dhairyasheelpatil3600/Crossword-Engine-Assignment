@@ -1,1 +1,248 @@
-{"puzzle_id":"final-1","news_date":"2026-12-27","grid":["##AHEAD##","####X##C#","####P##U#","##G#O##R#","##L#S##S#","WHOLE##I#","I#B#DOWN#","F#A####G#","I#LIKE###"],"words":[{"id":"1A","direction":"across","row":1,"col":3,"answer":"AHEAD","clue":"One police officer killed, another injured as Bangladeshi government promises to arrest the former prime minister.","topic":"current_affairs","source":{"title":"Deadly riots rock Bangladesh ahead of Sheikh Hasina’s anticipated return","url":"https://www.aljazeera.com/news/2026/12/27/deadly-riots-rock-bangladesh-ahead-of-sheikh-hasinas-anticipated-return","published_date":"2026-12-27"}},{"id":"2D","direction":"down","row":1,"col":5,"answer":"EXPOSED","clue":"Meridian Space CEO Massimiliano Ladovaz is working to sell satellite constellations to governments and businesses who can then decide who gets access.","topic":"current_affairs","source":{"title":"A satellite CEO says Starlink's success has exposed a problem that his startup is trying to solve","url":"https://www.businessinsider.com/starlink-success-exposed-a-problem-this-startup-wants-to-solve-2026-12","published_date":"2026-12-27"}},{"id":"3D","direction":"down","row":2,"col":8,"answer":"CURSING","clue":"High-impact sports bras, comfy bralettes — these picks are here to lift you up in more ways than one.","topic":"sports","source":{"title":"27 Bras That Won’t Have You Cursing The Person Who Invented Them","url":"https://www.buzzfeed.com/annefelicitas/bras-wont-have-you-cursing-december-2026-an","published_date":"2026-12-27"}},{"id":"4D","direction":"down","row":4,"col":3,"answer":"GLOBAL","clue":"In an entertainment landscape constantly being reshaped by shifting business models and evolving audience habits, disruption has become the name of the game.","topic":"current_affairs","source":{"title":"Deadline’s International Disruptors: A Look Back At 2026’s Most Dynamic Global Execs","url":"https://deadline.com/2026/12/international-disruptors-2026-jo-nesbo-mercedes-ron-1237257486/","published_date":"2026-12-27"}},{"id":"5A","direction":"across","row":6,"col":1,"answer":"WHOLE","clue":"RaeQuan Battle was the first member of his tribe to play college basketball and, now a pro, is trying to help other Native Americans make the rare move into elite sport.","topic":"sports","source":{"title":"The basketball player who has a whole tribe watching him","url":"https://www.bbc.co.uk/sport/basketball/articles/cq8e0erdlez2o","published_date":"2026-12-27"}},{"id":"5D","direction":"down","row":6,"col":1,"answer":"WIFI","clue":"The cabin is elegant, dining is elevated, and there is more than enough space to stretch out. It was easily distinguishable from coach.","topic":"current_affairs","source":{"title":"I spent 28 hours in Emirates Premium Economy. The food tasted restaurant-quality, but I was surprised WiFi cost extra.","url":"https://www.businessinsider.com/flew-emirates-premium-economy-cabin-review-long-haul-2026-11","published_date":"2026-12-27"}},{"id":"6A","direction":"across","row":7,"col":5,"answer":"DOWN","clue":"Technology, to me at least, has always been a sort of equalizer. I’ve always believed that I could, with enough time and effort, figure out how something was done and replicate it.","topic":"current_affairs","source":{"title":"Pulling Up the Ladder, Locking Down the Future","url":"https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/","published_date":"2026-12-27"}},{"id":"7A","direction":"across","row":9,"col":3,"answer":"LIKE","clue":"Why watch a TV show over the course of a week when you get the full impact in a single sitting?","topic":"entertainment","source":{"title":"7 sci-fi movies from directors like Christopher Nolan and Steven Spielberg that feel like an entire TV season","url":"https://www.makeuseof.com/sci-fi-movies-feel-like-tv-series-minority-report-akira-everything-everywhere/","published_date":"2026-12-27"}}],"plays":[{"persona":"sports_fan","attempts":[{"word":"3D","guess":"CURSING"},{"word":"5A","guess":"TRIBE"},{"word":"1A","guess":"RIOTS"},{"word":"2D","guess":"SUCCESS"}],"gave_up":true,"words_solved":1},{"persona":"entertainment_fan","attempts":[{"word":"7A","guess":"WHEN"},{"word":"1A","guess":"RIOTS"},{"word":"2D","guess":"SUCCESS"},{"word":"3D","guess":"CURSING"},{"word":"4D","guess":"GLOBAL"},{"word":"5A","guess":"TRIBE"},{"word":"5D","guess":"FOOD"},{"word":"6A","guess":"DOWN"}],"gave_up":false,"words_solved":3},{"persona":"current_affairs_fan","attempts":[{"word":"1A","guess":"PRIME"},{"word":"2D","guess":"LADOVAZ"},{"word":"4D","guess":"MODELS"},{"word":"5D","guess":"MORE"},{"word":"6A","guess":"BEEN"},{"word":"3D","guess":"CURSING"},{"word":"5A","guess":"TRIBE"},{"word":"7A","guess":"LIKE"}],"gave_up":false,"words_solved":2}]}
+{
+  "puzzle_id": "final-1",
+  "news_date": "2026-12-27",
+  "grid": [
+    "##AHEAD##",
+    "####X##C#",
+    "####P##U#",
+    "##G#O##R#",
+    "##L#S##S#",
+    "WHOLE##I#",
+    "I#B#DOWN#",
+    "F#A####G#",
+    "I#LIKE###"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 3,
+      "answer": "AHEAD",
+      "clue": "One police officer killed, another injured as Bangladeshi government promises to arrest the former prime minister.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Deadly riots rock Bangladesh ahead of Sheikh Hasina’s anticipated return",
+        "url": "https://www.aljazeera.com/news/2026/12/27/deadly-riots-rock-bangladesh-ahead-of-sheikh-hasinas-anticipated-return",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 5,
+      "answer": "EXPOSED",
+      "clue": "Meridian Space CEO Massimiliano Ladovaz is working to sell satellite constellations to governments and businesses who can then decide who gets access.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "A satellite CEO says Starlink's success has exposed a problem that his startup is trying to solve",
+        "url": "https://www.businessinsider.com/starlink-success-exposed-a-problem-this-startup-wants-to-solve-2026-12",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 2,
+      "col": 8,
+      "answer": "CURSING",
+      "clue": "High-impact sports bras, comfy bralettes — these picks are here to lift you up in more ways than one.",
+      "topic": "sports",
+      "source": {
+        "title": "27 Bras That Won’t Have You Cursing The Person Who Invented Them",
+        "url": "https://www.buzzfeed.com/annefelicitas/bras-wont-have-you-cursing-december-2026-an",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 4,
+      "col": 3,
+      "answer": "GLOBAL",
+      "clue": "In an entertainment landscape constantly being reshaped by shifting business models and evolving audience habits, disruption has become the name of the game.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Deadline’s International Disruptors: A Look Back At 2026’s Most Dynamic Global Execs",
+        "url": "https://deadline.com/2026/12/international-disruptors-2026-jo-nesbo-mercedes-ron-1237257486/",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 6,
+      "col": 1,
+      "answer": "WHOLE",
+      "clue": "RaeQuan Battle was the first member of his tribe to play college basketball and, now a pro, is trying to help other Native Americans make the rare move into elite sport.",
+      "topic": "sports",
+      "source": {
+        "title": "The basketball player who has a whole tribe watching him",
+        "url": "https://www.bbc.co.uk/sport/basketball/articles/cq8e0erdlez2o",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 6,
+      "col": 1,
+      "answer": "WIFI",
+      "clue": "The cabin is elegant, dining is elevated, and there is more than enough space to stretch out. It was easily distinguishable from coach.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "I spent 28 hours in Emirates Premium Economy. The food tasted restaurant-quality, but I was surprised WiFi cost extra.",
+        "url": "https://www.businessinsider.com/flew-emirates-premium-economy-cabin-review-long-haul-2026-11",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 5,
+      "answer": "DOWN",
+      "clue": "Technology, to me at least, has always been a sort of equalizer. I’ve always believed that I could, with enough time and effort, figure out how something was done and replicate it.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Pulling Up the Ladder, Locking Down the Future",
+        "url": "https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 3,
+      "answer": "LIKE",
+      "clue": "Why watch a TV show over the course of a week when you get the full impact in a single sitting?",
+      "topic": "entertainment",
+      "source": {
+        "title": "7 sci-fi movies from directors like Christopher Nolan and Steven Spielberg that feel like an entire TV season",
+        "url": "https://www.makeuseof.com/sci-fi-movies-feel-like-tv-series-minority-report-akira-everything-everywhere/",
+        "published_date": "2026-12-27"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "AHEAD"
+        },
+        {
+          "word": "2D",
+          "guess": "EXPOSEDX"
+        },
+        {
+          "word": "3D",
+          "guess": "CURSING"
+        },
+        {
+          "word": "4D",
+          "guess": "GLOBAL"
+        },
+        {
+          "word": "5A",
+          "guess": "WHOLEX"
+        },
+        {
+          "word": "5D",
+          "guess": "WIFI"
+        },
+        {
+          "word": "6A",
+          "guess": "DOWN"
+        },
+        {
+          "word": "7A",
+          "guess": "LIKEX"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "AHEAD"
+        },
+        {
+          "word": "2D",
+          "guess": "EXPOSEDX"
+        },
+        {
+          "word": "3D",
+          "guess": "CURSING"
+        },
+        {
+          "word": "4D",
+          "guess": "GLOBAL"
+        },
+        {
+          "word": "5A",
+          "guess": "WHOLEX"
+        },
+        {
+          "word": "5D",
+          "guess": "WIFI"
+        },
+        {
+          "word": "6A",
+          "guess": "DOWN"
+        },
+        {
+          "word": "7A",
+          "guess": "LIKEX"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "AHEAD"
+        },
+        {
+          "word": "2D",
+          "guess": "EXPOSEDX"
+        },
+        {
+          "word": "3D",
+          "guess": "CURSING"
+        },
+        {
+          "word": "4D",
+          "guess": "GLOBAL"
+        },
+        {
+          "word": "5A",
+          "guess": "WHOLEX"
+        },
+        {
+          "word": "5D",
+          "guess": "WIFI"
+        },
+        {
+          "word": "6A",
+          "guess": "DOWN"
+        },
+        {
+          "word": "7A",
+          "guess": "LIKEX"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ]
+}
