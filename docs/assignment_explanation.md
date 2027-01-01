@@ -1,19 +1,24 @@
-# CrosswordIQ — Assignment Explanation
+# CrosswordIQ — Assignment Explanation and Verification Status
 
 ## Overview
-CrosswordIQ is a news-driven crossword system with a creator agent, three persona-based player simulations, and an adaptive strategy controller. It consumes a dated batch of news articles and creates one connected 9×9 crossword containing exactly eight entries. Every entry stores its clue, topic, and same-day source title, URL, and publication date.
+CrosswordIQ is a news-driven crossword prototype with a creator pipeline, three persona configurations, and an adaptive strategy controller. It includes a React frontend and FastAPI backend, with JSON-backed storage.
 
-## Creator agent
-The creator filters articles to the requested publication date, extracts alphabetic answer candidates from article titles, descriptions, and content, and reserves candidates from sports, entertainment, and current-affairs topics. It searches deterministic, diverse answer combinations and passes promising sets to the bounded crossword-grid backtracker. A successful grid must contain exactly the eight selected entries, with no accidental extra across/down runs. Clues are derived from source text and checked so they do not contain the answer.
+## Creator and grid
+The creator extracts candidate answers and clue material from dated news batches, then searches for a connected 9×9 grid with eight entries. The puzzle JSON files contain the grid, entry coordinates, clues, topics, and source metadata. The included files are dated 2026-12-27, 2026-12-28, and 2026-12-30.
 
-## Player agent and personas
-The player receives a masked grid, clues, answer lengths, and only the news context allowed for its persona. The sports persona receives full sports articles; the entertainment persona receives full entertainment articles; and the current-affairs persona receives full politics/business/technology articles. For other topics, each persona receives headlines only. The player does not receive the answer key. A separate evaluator checks guesses and enforces the consecutive-miss limits: 3 for sports, 4 for entertainment, and 6 for current affairs.
+## Player design
+The player code defines sports, entertainment, and current-affairs personas. It gives each persona full article context only for its assigned topic and headlines for other topics. It uses a clue/context lexical baseline when no model key is configured, and can use an LLM when configured. The evaluator applies different consecutive-miss limits.
 
-## Learning loop
-The training pipeline runs five distinct news dates. After each round it records persona scores and topic-level performance, updates clue directness, answer familiarity, and persona-topic balance, then uses the updated strategy in the next round. The five round records are saved in `data/logs/improvement_log.json`; the learned parameters are saved in `data/logs/final_strategy.json`.
+## Training evidence
+The improvement log records five training rounds and the recorded scores. In round five, sports scored 5/8, entertainment 3/8, and current affairs 4/8. Therefore, the target of 5–6 solved words for every persona was not achieved. The strategy parameters reached their configured ceilings, but this did not bring all personas into the target range.
 
-## Final evaluation and validation
-Three distinct dates not used in training are used for final evaluation. Each final JSON contains the 9×9 grid, eight sourced entries, and all three persona play records. The official `check_puzzle.py` validator checks grid dimensions, exact entry count, placement consistency, connectivity, clue leakage, source URLs and dates, persona coverage, and miss-limit compliance.
+## Final evaluation status and limitations
+The three final puzzle files currently contain puzzle grids and sourced-entry metadata, but no verified persona play records. Earlier identical persona guess records were removed because they were not genuine independent agent results and must not be presented as measured performance. The current files should therefore be treated as puzzle outputs only, not completed persona evaluations.
 
-## Reproduction
-Run the five-round training and three-date final evaluation with the commands in the repository README. Then run `python main.py validate data/puzzles/final-1.json data/puzzles/final-2.json data/puzzles/final-3.json` and `python -m unittest discover -s tests -v`.
+The three final dates are 2026-12-27, 2026-12-28, and 2026-12-30. The assignment asks that the final set include the day before submission; for a 2027-01-01 submission that is 2026-12-31. Although a 2026-12-31 news batch exists in the repository, it has not been validated end-to-end into a final puzzle. This date requirement is not yet satisfied.
+
+## Validation and reproduction
+The repository includes a structural validator and automated tests. A passing structural check does not establish that news-source claims are accurate, that persona simulations are genuine, or that the target persona scores were achieved. Run the training and final-generation commands in README.md with real dated article batches and the required credentials, then inspect the resulting persona records before submission.
+
+## Honest conclusion
+The prototype demonstrates the grid/UI workflow and contains a five-round strategy log, but the complete assignment acceptance criteria are not yet demonstrated. In particular, genuine final persona plays, all-persona target scores, and the 2026-12-31 final puzzle remain outstanding.
