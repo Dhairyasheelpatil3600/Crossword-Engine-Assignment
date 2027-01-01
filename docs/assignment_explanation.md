@@ -22,3 +22,7 @@ The repository includes a structural validator and automated tests. A passing st
 
 ## Honest conclusion
 The prototype demonstrates the grid/UI workflow and contains a five-round strategy log, but the complete assignment acceptance criteria are not yet demonstrated. In particular, genuine final persona plays, all-persona target scores, and the 2026-12-31 final puzzle remain outstanding.
+
+
+## Release-readiness correction (2027-01-01)
+The current final JSON files do not include persona play records, and the official validator requires one record for each persona. They therefore must not be described as passing final evaluation. The current final dates also omit 2026-12-31. The December 31 source batch contains records whose article-level URLs and publication evidence have not been fully verified. See `docs/RELEASE_READINESS.md` for the exact outstanding steps. No persona scores or final evaluation results should be inferred or invented.
