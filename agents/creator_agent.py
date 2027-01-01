@@ -67,8 +67,8 @@ class CreatorAgent:
         ))
 
         # Limit anchor triples before constructing extra combinations. This keeps
-        // candidate exploration broad without spending time materializing millions
-        // of combinations that can never reach the bounded grid search.
+        # candidate exploration broad without spending time materializing millions
+        # of combinations that can never reach the bounded grid search.
         anchors = anchors[:64]
 
         # Build a diverse queue of complete eight-answer sets. The previous
