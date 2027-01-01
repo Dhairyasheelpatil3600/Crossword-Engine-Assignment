@@ -59,12 +59,17 @@ class CreatorAgent:
 
         # Prioritize balanced topic anchors, then choose remaining answers for
         # letter overlap and manageable lengths. Keep grid calls strictly bounded.
-        anchors = list(product(*(groups[t][:8] for t in self.REQUIRED_TOPICS)))
+        anchors = list(product(*(groups[t][:12] for t in self.REQUIRED_TOPICS)))
         anchors.sort(key=lambda trio: (
             -sum(c.familiarity for c in trio),
             -sum(self._compatibility(c.answer.upper(),
                 [x.answer.upper() for x in trio if x is not c]) for c in trio)
         ))
+
+        # Limit anchor triples before constructing extra combinations. This keeps
+        // candidate exploration broad without spending time materializing millions
+        // of combinations that can never reach the bounded grid search.
+        anchors = anchors[:64]
 
         # Build a diverse queue of complete eight-answer sets. The previous
         # approach tried only one extra-word combination per anchor triple;
@@ -84,7 +89,7 @@ class CreatorAgent:
                 -c.familiarity,
                 c.answer
             ))
-            extras_pool = remaining[:20]
+            extras_pool = remaining[:16]
             extra_sets = list(combinations(extras_pool, 5))
 
             def set_score(extra):
@@ -120,11 +125,7 @@ class CreatorAgent:
         # Sorting rank-first previously spent the entire 40-attempt budget
         # testing rank-0 combinations from 40 different anchors, so the
         # advertised alternative combinations were never reached.
-        anchor_limit = 48
-        proposals = [
-            proposal for proposal in proposals
-            if proposal[1] < anchor_limit
-        ]
+        anchor_limit = 64
         proposals.sort(key=lambda item: (item[0], item[1], item[2]))
         selected = None
         grid = None
