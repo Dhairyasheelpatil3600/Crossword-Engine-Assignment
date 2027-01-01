@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from itertools import combinations, product
-
+import random
 from engine.candidates import extract_candidates
 from engine.clues import generate_clue
 from engine.grid import build_grid, GridError
@@ -9,193 +8,84 @@ from learning.adaptive_optimizer import Strategy
 
 
 class CreatorAgent:
-    """Build a dated, source-backed eight-entry puzzle with bounded search."""
-
+    """Create a same-day, source-backed crossword with exactly eight entries."""
     REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
-    MAX_GRID_ATTEMPTS = 48
+    MAX_GRID_ATTEMPTS = 160
 
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
 
     @staticmethod
-    def _compatibility(answer: str, others: list[str]) -> int:
-        # A quick upper-bound signal: words sharing more distinct letters
-        # generally offer more possible crossing points.
-        letters = set(answer)
-        return sum(len(letters.intersection(set(other))) for other in others if other != answer)
+    def _overlap(answers: list[str]) -> int:
+        return sum(
+            len(set(answers[i]) & set(answers[j]))
+            for i in range(len(answers)) for j in range(i + 1, len(answers))
+        )
 
     def create(self, articles, puzzle_id: str, news_date: str) -> dict:
-        # Never mix stories from adjacent dates into a daily puzzle.
-        dated_articles = [
-            article for article in articles
-            if article.published_date == news_date
-            and article.url.startswith("http")
-            and article.title.strip()
-        ]
-        if not dated_articles:
-            raise ValueError(f"No valid source articles found for {news_date}.")
-
-        pool = extract_candidates(dated_articles, self.strategy)
+        dated = [a for a in articles if a.published_date == news_date and a.url.startswith("http") and a.title.strip()]
+        if not dated:
+            raise ValueError(f"No valid source articles found for {news_date}")
+        candidates = extract_candidates(dated, self.strategy)
         unique = {}
-        for candidate in pool:
-            answer = candidate.answer.upper()
+        for c in candidates:
+            answer = c.answer.upper()
             if 3 <= len(answer) <= 8 and answer.isalpha():
-                unique.setdefault(answer, candidate)
+                unique.setdefault(answer, c)
         pool = list(unique.values())
-
         groups = {
-            topic: sorted(
-                (c for c in pool if c.topic == topic),
-                key=lambda c: (-c.familiarity, abs(len(c.answer) - 5), c.answer)
-            )[:32]
+            topic: sorted((c for c in pool if c.topic == topic),
+                          key=lambda c: (-c.familiarity, abs(len(c.answer)-5)))[:40]
             for topic in self.REQUIRED_TOPICS
         }
-        if any(not groups[topic] for topic in self.REQUIRED_TOPICS):
-            missing = [topic for topic in self.REQUIRED_TOPICS if not groups[topic]]
-            raise ValueError(
-                "Not enough same-day source-backed candidates for required topics: "
-                + ", ".join(missing)
-            )
+        if any(not groups[t] for t in self.REQUIRED_TOPICS):
+            raise ValueError("Missing source-backed candidates for one or more required topics")
 
-        # Prioritize balanced topic anchors, then choose remaining answers for
-        # letter overlap and manageable lengths. Keep grid calls strictly bounded.
-        anchors = list(product(*(groups[t][:32] for t in self.REQUIRED_TOPICS)))
-        anchors.sort(key=lambda trio: (
-            -sum(c.familiarity for c in trio),
-            -sum(self._compatibility(c.answer.upper(),
-                [x.answer.upper() for x in trio if x is not c]) for c in trio)
-        ))
-
-        # Limit anchor triples before constructing extra combinations. This keeps
-        # candidate exploration broad without spending time materializing millions
-        # of combinations that can never reach the bounded grid search.
-        anchors = anchors[:96]
-
-        # Build a diverse queue of complete eight-answer sets. The previous
-        # approach tried only one extra-word combination per anchor triple;
-        # that can waste all attempts on individually strong but unplaceable
-        # sets. Round-robin the best combinations from different topic anchors.
-        proposals = []
-        for anchor_index, anchor in enumerate(anchors):
-            anchor_answers = {c.answer.upper() for c in anchor}
-            remaining = [
-                c for c in pool
-                if c.answer.upper() not in anchor_answers
-            ]
-            anchor_words = [c.answer.upper() for c in anchor]
-            remaining.sort(key=lambda c: (
-                -self._compatibility(c.answer.upper(), anchor_words),
-                abs(len(c.answer) - 5),
-                -c.familiarity,
-                c.answer
-            ))
-            extras_pool = remaining[:14]
-            extra_sets = list(combinations(extras_pool, 5))
-
-            def set_score(extra):
-                all_candidates = list(anchor) + list(extra)
-                answers = [c.answer.upper() for c in all_candidates]
-                overlap = sum(
-                    len(set(answers[i]) & set(answers[j]))
-                    for i in range(len(answers))
-                    for j in range(i + 1, len(answers))
-                )
-                # Penalize morphological and spelling-near-duplicates: they
-                # consume slots without adding much useful crossing variety.
-                near_duplicates = 0
-                for i in range(len(answers)):
-                    for j in range(i + 1, len(answers)):
-                        a, b = answers[i], answers[j]
-                        if a + "S" == b or b + "S" == a:
-                            near_duplicates += 1
-                        elif min(len(a), len(b)) >= 5:
-                            common_prefix = 0
-                            for x, y in zip(a, b):
-                                if x != y:
-                                    break
-                                common_prefix += 1
-                            common_suffix = 0
-                            for x, y in zip(a[::-1], b[::-1]):
-                                if x != y:
-                                    break
-                                common_suffix += 1
-                            if max(common_prefix, common_suffix) >= 4:
-                                near_duplicates += 1
-                length_penalty = sum(abs(len(answer) - 5) for answer in answers)
-                familiarity = sum(c.familiarity for c in all_candidates)
-                # Prefer sets with many shared letters, balanced lengths and
-                # fewer near-duplicates. Familiarity breaks close ties only.
-                return (near_duplicates * 100 - overlap, length_penalty, -familiarity)
-
-            extra_sets.sort(key=set_score)
-            # Keep a few alternatives per anchor, then interleave below.
-            for rank, extra in enumerate(extra_sets[:8]):
-                combo = list(anchor) + list(extra)
-                answers = [c.answer.upper() for c in combo]
-                proposals.append((rank, anchor_index, set_score(extra), combo, answers))
-
-        # Rank complete sets by actual crossing potential first, rather than
-        # allowing familiarity-ranked anchors to dominate the search.
-        anchor_limit = 96
-        proposals.sort(key=lambda item: (item[2], item[0], item[1]))
-        selected = None
-        grid = None
+        # Deterministic randomized search avoids sorting hundreds of thousands
+        # of combinations. Each proposal has one answer per required topic and
+        # five additional distinct source-backed answers.
+        rng = random.Random(f"{puzzle_id}:{news_date}:{self.strategy.revision}")
+        general = sorted(pool, key=lambda c: (-c.familiarity, abs(len(c.answer)-5)))[:220]
+        seen, selected, grid = set(), None, None
         attempts = 0
-        last_attempted_answers = []
-        seen_sets = set()
-        for _, _, _, combo, answers in proposals:
+        for _ in range(2500):
+            anchor = [rng.choice(groups[t]) for t in self.REQUIRED_TOPICS]
+            used = {c.answer.upper() for c in anchor}
+            extras_pool = [c for c in general if c.answer.upper() not in used]
+            if len(extras_pool) < 5:
+                continue
+            extras = rng.sample(extras_pool[:160], 5)
+            combo = anchor + extras
+            answers = [c.answer.upper() for c in combo]
             signature = tuple(sorted(answers))
-            if signature in seen_sets:
+            if signature in seen or len(set(answers)) != 8:
                 continue
-            seen_sets.add(signature)
-            if attempts >= self.MAX_GRID_ATTEMPTS:
-                break
+            seen.add(signature)
+            if self._overlap(answers) < 28:
+                continue
             attempts += 1
-            last_attempted_answers = answers.copy()
             try:
-                candidate_grid = build_grid(answers)
+                grid = build_grid(answers)
+                selected = combo
+                break
             except GridError:
-                continue
-            selected, grid = combo, candidate_grid
-            break
-
+                if attempts >= self.MAX_GRID_ATTEMPTS:
+                    break
         if selected is None or grid is None:
-            raise GridError(
-                f"No compatible eight-word layout found after {attempts} bounded attempts "
-                f"for {news_date}. Last attempted answers: {last_attempted_answers}. Add more same-day articles or improve candidate coverage."
-            )
+            raise GridError(f"No valid layout found after {attempts} grid attempts for {news_date}")
 
         by_answer = {c.answer.upper(): c for c in selected}
-        words, private_context = [], {}
+        words, context = [], {}
         for entry in grid.entries():
-            candidate = by_answer[entry["answer"].upper()]
-            clue = generate_clue(
-                candidate.answer, candidate.evidence, candidate.clue,
-                self.strategy.clue_directness
-            )
-            word_id = entry["id"]
+            c = by_answer[entry["answer"].upper()]
+            clue = generate_clue(c.answer, c.evidence, c.clue, self.strategy.clue_directness)
+            wid = entry["id"]
             words.append({
-                **entry,
-                "clue": clue,
-                "topic": candidate.topic,
-                "source": {
-                    "title": candidate.article.title,
-                    "url": candidate.article.url,
-                    "published_date": candidate.article.published_date
-                }
+                **entry, "clue": clue, "topic": c.topic,
+                "source": {"title": c.article.title, "url": c.article.url,
+                           "published_date": c.article.published_date}
             })
-            private_context[word_id] = {
-                "title": candidate.article.title,
-                "description": candidate.article.description,
-                "content": candidate.article.content,
-                "topic": candidate.topic
-            }
-
-        return {
-            "puzzle_id": puzzle_id,
-            "news_date": news_date,
-            "grid": grid.rows(),
-            "words": words,
-            "plays": [],
-            "_player_context": private_context
-        }
+            context[wid] = {"title": c.article.title, "description": c.article.description,
+                            "content": c.article.content, "topic": c.topic}
+        return {"puzzle_id": puzzle_id, "news_date": news_date, "grid": grid.rows(),
+                "words": words, "plays": [], "_player_context": context}
