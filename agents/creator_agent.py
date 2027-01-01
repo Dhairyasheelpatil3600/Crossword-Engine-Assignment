@@ -12,7 +12,7 @@ class CreatorAgent:
     """Build a dated, source-backed eight-entry puzzle with bounded search."""
 
     REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
-    MAX_GRID_ATTEMPTS = 160
+    MAX_GRID_ATTEMPTS = 320
 
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
@@ -47,7 +47,7 @@ class CreatorAgent:
             topic: sorted(
                 (c for c in pool if c.topic == topic),
                 key=lambda c: (-c.familiarity, abs(len(c.answer) - 5), c.answer)
-            )[:24]
+            )[:40]
             for topic in self.REQUIRED_TOPICS
         }
         if any(not groups[topic] for topic in self.REQUIRED_TOPICS):
@@ -59,7 +59,7 @@ class CreatorAgent:
 
         # Prioritize balanced topic anchors, then choose remaining answers for
         # letter overlap and manageable lengths. Keep grid calls strictly bounded.
-        anchors = list(product(*(groups[t][:24] for t in self.REQUIRED_TOPICS)))
+        anchors = list(product(*(groups[t][:40] for t in self.REQUIRED_TOPICS)))
         anchors.sort(key=lambda trio: (
             -sum(c.familiarity for c in trio),
             -sum(self._compatibility(c.answer.upper(),
@@ -69,7 +69,7 @@ class CreatorAgent:
         # Limit anchor triples before constructing extra combinations. This keeps
         # candidate exploration broad without spending time materializing millions
         # of combinations that can never reach the bounded grid search.
-        anchors = anchors[:128]
+        anchors = anchors[:256]
 
         # Build a diverse queue of complete eight-answer sets. The previous
         # approach tried only one extra-word combination per anchor triple;
@@ -89,7 +89,7 @@ class CreatorAgent:
                 -c.familiarity,
                 c.answer
             ))
-            extras_pool = remaining[:22]
+            extras_pool = remaining[:32]
             extra_sets = list(combinations(extras_pool, 5))
 
             def set_score(extra):
@@ -116,7 +116,7 @@ class CreatorAgent:
 
             extra_sets.sort(key=set_score)
             # Keep a few alternatives per anchor, then interleave below.
-            for rank, extra in enumerate(extra_sets[:12]):
+            for rank, extra in enumerate(extra_sets[:20]):
                 combo = list(anchor) + list(extra)
                 answers = [c.answer.upper() for c in combo]
                 proposals.append((rank, anchor_index, set_score(extra), combo, answers))
@@ -125,7 +125,7 @@ class CreatorAgent:
         # Sorting rank-first previously spent the entire 40-attempt budget
         # testing rank-0 combinations from 40 different anchors, so the
         # advertised alternative combinations were never reached.
-        anchor_limit = 128
+        anchor_limit = 256
         proposals.sort(key=lambda item: (item[0], item[1], item[2]))
         selected = None
         grid = None
