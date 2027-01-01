@@ -14,6 +14,19 @@ DATA = ROOT / 'data'
 PUZZLES = DATA / 'puzzles'
 LOGS = DATA / 'logs'
 app = FastAPI(title='CrosswordIQ API', version='1.0.0')
+@app.get("/")
+def root():
+    return {
+        "service": "CrosswordIQ API",
+        "status": "running",
+        "message": "The backend is online. The React frontend is a separate deployment and is not served at this address yet.",
+        "health": "/api/health",
+        "api_docs": "/docs",
+        "dashboard": "/api/dashboard",
+        "puzzles": "/api/puzzles",
+        "news": "/api/news"
+    }
+
 app.add_middleware(CORSMiddleware, allow_origins=[
     'http://localhost:5173',
     'http://127.0.0.1:5173',
