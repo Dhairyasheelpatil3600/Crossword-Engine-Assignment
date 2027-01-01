@@ -90,7 +90,10 @@ def assignment_readiness():
                             'exists': False, 'valid': False, 'errors': ['Puzzle file is missing.']})
             continue
         raw = read_json(path, {})
-        errors = check(raw)
+        try:
+            errors = check(raw)
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            errors = [f'Validator could not inspect puzzle: {type(exc).__name__}: {exc}']
         plays = raw.get('plays', [])
         personas = {p.get('persona') for p in plays if isinstance(p, dict)}
         if raw.get('news_date') != expected_date:
