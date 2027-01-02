@@ -7,10 +7,11 @@ def generate_clue(answer: str, evidence: str, fallback: str, directness: float =
     if key and key in re.sub(r"[^a-z]", "", clue.lower()):
         clue = f"A news development described in the source: {fallback[:150]}"
     api_key = os.getenv("OPENAI_API_KEY")
-    if api_key:
+    use_llm = os.getenv("CROSSWORDIQ_ENABLE_LLM_CLUES", "").lower() in {"1", "true", "yes"}
+    if api_key and use_llm:
         try:
             from openai import OpenAI
-            client = OpenAI(api_key=api_key)
+            client = OpenAI(api_key=api_key, timeout=6.0, max_retries=0)
             response = client.chat.completions.create(
                 model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
                 temperature=max(.1, 1-directness),

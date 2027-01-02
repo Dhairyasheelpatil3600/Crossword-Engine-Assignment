@@ -1,31 +1,12 @@
-# CrosswordAI — News Crossword Engine Frontend
+# CrosswordIQ frontend
 
-A React + Vite frontend prototype for the Dubdub AI Engineer Intern crossword assignment.
-
-## Features in this frontend demo
-- Overview dashboard with sample metrics and learning chart
-- Interactive crossword preview and clue navigation
-- Three player persona cards
-- Learning analytics and sample creator adjustment log
-- News feed and JSON export preview
-- Responsive dark dashboard layout
-
-## Requirements
-- Node.js 18+ (Node.js 20 LTS recommended)
-- npm
+React + Vite frontend connected to the FastAPI backend.
 
 ## Run locally
-```bash
-npm install
-npm run dev
-```
-Open the local URL printed by Vite (normally http://localhost:5173).
+1. Start the backend from the repository root: `uvicorn api:app --reload --port 8000`
+2. In `frontend/`, run `npm install`
+3. Copy `.env.example` to `.env` and set `VITE_API_URL=http://127.0.0.1:8000/api`
+4. Run `npm run dev`
 
-## Build for production
-```bash
-npm run build
-npm run preview
-```
-
-## Important
-This is a frontend-only prototype. All displayed news, puzzle entries, persona scores, and learning history are sample data. No AI agent or backend API is connected yet. When the backend is ready, replace the demo data and local UI handlers with API calls. Keep the frontend independent of backend implementation details by using a small API service layer.
+## Production
+Set `VITE_API_URL` to the deployed backend's `/api` URL in the frontend hosting environment, then rebuild/redeploy the frontend. Do not hardcode a deployment hostname in source.

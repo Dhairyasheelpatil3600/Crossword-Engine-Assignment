@@ -1,0 +1,131 @@
+{
+  "puzzle_id": "final-2",
+  "news_date": "2026-12-28",
+  "grid": [
+    "#########",
+    "PLAYER###",
+    "####N####",
+    "###COPS##",
+    "##Y#U#H#R",
+    "##O#G#E#I",
+    "CRUSH#I#G",
+    "######K#H",
+    "#####WHAT"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 2,
+      "col": 1,
+      "answer": "PLAYER",
+      "clue": "OpenAI could be working on a new Spotify integration that Apple Music is eons away from — you could soon stream music right from ChatGPT",
+      "topic": "entertainment",
+      "source": {
+        "title": "OpenAI could be working on a new Spotify integration that Apple Music is eons away from — you could soon stream music right from ChatGPT",
+        "url": "https://www.androidcentral.com/apps-software/spotify/openai-could-be-working-on-a-new-spotify-integration-that-apple-music-is-eons-away-from-you-could-soon-stream-music-right-from-chatgpt",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 2,
+      "col": 5,
+      "answer": "ENOUGH",
+      "clue": "Gianluigi Donnarumma is set to be rested following a series of high-profile errors with Geronimo Rulli poised to replace him; but who is City's back-up goalkeeper, and just how good is he?",
+      "topic": "sports",
+      "source": {
+        "title": "Geronimo! Is Rulli good enough to replace Donnarumma for Man City?",
+        "url": "https://www.skysports.com/football/news/13627816/geronimo-rulli-who-is-the-manchester-city-goalkeeper-set-to-replace-gianluigi-donnarumma-in-enzo-marescas-side",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 4,
+      "col": 4,
+      "answer": "COPS",
+      "clue": "In what comes as no surprise, Sony Music Entertainment Japan, the owners of Aniplex, have taken down a fan-made 103-minute AI generated Demon Slayer movie.",
+      "topic": "entertainment",
+      "source": {
+        "title": "Sony Music Entertainment Japan Pulls Down AI Fan-Made ‘Demon Slayer’ Pic; Creator Cops To Borrowing “Characters That Aren’t Mine”",
+        "url": "https://deadline.com/2026/12/demon-slayer-ai-fan-film-sony-pulled-1237259291/",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 4,
+      "col": 7,
+      "answer": "SHEIKH",
+      "clue": "Ousted prime minister seeks to return despite facing death sentence at home.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "What difficulties does Sheikh Hasina pose for Bangladesh and India?",
+        "url": "https://www.aljazeera.com/video/inside-story/2026/12/28/what-difficulties-does-sheikh-hasina-pose-for-bangladesh-and-india",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 5,
+      "col": 3,
+      "answer": "YOU",
+      "clue": "Spotify and ChatGPT could be joining forces again to develop an in-chat music player.",
+      "topic": "entertainment",
+      "source": {
+        "title": "OpenAI could be working on a new Spotify integration that Apple Music is eons away from — you could soon stream music right from ChatGPT",
+        "url": "https://www.androidcentral.com/apps-software/spotify/openai-could-be-working-on-a-new-spotify-integration-that-apple-music-is-eons-away-from-you-could-soon-stream-music-right-from-chatgpt",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "6D",
+      "direction": "down",
+      "row": 5,
+      "col": 9,
+      "answer": "RIGHT",
+      "clue": "Spotify and ChatGPT could be joining forces again to develop an in-chat music player.",
+      "topic": "entertainment",
+      "source": {
+        "title": "OpenAI could be working on a new Spotify integration that Apple Music is eons away from — you could soon stream music right from ChatGPT",
+        "url": "https://www.androidcentral.com/apps-software/spotify/openai-could-be-working-on-a-new-spotify-integration-that-apple-music-is-eons-away-from-you-could-soon-stream-music-right-from-chatgpt",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
+      "answer": "CRUSH",
+      "clue": "Far more concertgoers arrived at the Ngoa-Ekelle military stadium than the venue had capacity for, a government minister says.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Organisers detained after 21 die at Tiakola concert crush in Cameroon",
+        "url": "https://www.bbc.co.uk/news/articles/c3n0019vj08do",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "8A",
+      "direction": "across",
+      "row": 9,
+      "col": 6,
+      "answer": "WHAT",
+      "clue": "Ousted prime minister seeks to return despite facing death sentence at home.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "What difficulties does Sheikh Hasina pose for Bangladesh and India?",
+        "url": "https://www.aljazeera.com/video/inside-story/2026/12/28/what-difficulties-does-sheikh-hasina-pose-for-bangladesh-and-india",
+        "published_date": "2026-12-28"
+      }
+    }
+  ],
+  "persona_play_status": "not_run_verified_results_unavailable",
+  "evaluation_note": "No genuine persona simulation records are included. Do not treat earlier identical guess records as real agent results."
+}

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Iterable
 
 SIZE = 9
-SEARCH_BUDGET = 9000
+SEARCH_BUDGET = 3000
 MAX_SPOTS_PER_WORD = 16
 
 
@@ -121,7 +121,7 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
         actual = sorted(x["answer"] for x in grid.entries())
         return actual == sorted(words) and len(grid.placements) == 8
 
-    budget = [9000]
+    budget = [3000]
     def dfs(grid, remaining):
         budget[0] -= 1
         if budget[0] < 0:
@@ -150,7 +150,7 @@ def build_grid(answers: Iterable[str]) -> CrosswordGrid:
                     return None
         return None
 
-    budget = [9000]
+    budget = [3000]
     for first in sorted(words, key=lambda w: (-len(w), w)):
         seed_positions = sorted((abs(r-4)+abs(c-4), r, c, d)
                                 for d in ("across", "down")

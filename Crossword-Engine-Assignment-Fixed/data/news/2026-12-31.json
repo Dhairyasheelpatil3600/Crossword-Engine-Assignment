@@ -1,0 +1,116 @@
+{
+  "articles": [
+    {
+      "title": "Magnus Carlsen wins 10th World Blitz title in Istanbul",
+      "url": "https://newznow.in/storage/epaper/2026/12/newznow-epaper-en-2026-12-31.pdf",
+      "published_date": "2026-12-31",
+      "topic": "sports",
+      "description": "Norwegian chess grandmaster Magnus Carlsen won his 10th World Blitz Championship title in Istanbul, beating Türkiye's Ediz Gürel 2.5-0.5 in the final.",
+      "source_name": "NewzNow"
+    },
+    {
+      "title": "Ole Miss defeats USC in Las Vegas Bowl",
+      "url": "https://www.reviewjournal.com/",
+      "published_date": "2026-12-31",
+      "topic": "sports",
+      "description": "Ole Miss defeated USC in the Las Vegas Bowl, drawing the second-largest crowd since the event moved to Allegiant Stadium.",
+      "source_name": "Las Vegas Review-Journal"
+    },
+    {
+      "title": "Golden Knights lose to St. Louis Blues to close December",
+      "url": "https://www.reviewjournal.com/",
+      "published_date": "2026-12-31",
+      "topic": "sports",
+      "description": "The Golden Knights lost to the St. Louis Blues at T-Mobile Arena to cap a tumultuous December.",
+      "source_name": "Las Vegas Review-Journal"
+    },
+    {
+      "title": "Jumanji Open World movie review: Dwayne Johnson returns",
+      "url": "https://indianexpress.com/section/entertainment/music/entertainment/",
+      "published_date": "2026-12-31",
+      "topic": "entertainment",
+      "description": "A review covers Dwayne Johnson's return in the Jumanji Open World film.",
+      "source_name": "The Indian Express"
+    },
+    {
+      "title": "Fahadh Faasil and C Prem Kumar's Asareeri postponed",
+      "url": "https://indianexpress.com/section/entertainment/music/entertainment/",
+      "published_date": "2026-12-31",
+      "topic": "entertainment",
+      "description": "The makers explained the decision to postpone the Tamil film Asareeri.",
+      "source_name": "The Indian Express"
+    },
+    {
+      "title": "Karan Johar announces return to direction in 2027",
+      "url": "https://indianexpress.com/section/entertainment/music/entertainment/",
+      "published_date": "2026-12-31",
+      "topic": "entertainment",
+      "description": "Karan Johar reflected on Koffee with Karan and announced a return to direction in 2027.",
+      "source_name": "The Indian Express"
+    },
+    {
+      "title": "Lana Del Rey announces two new albums Stove and Youve Got a Friend",
+      "url": "https://www.hindustantimes.com/entertainment/page-5575",
+      "published_date": "2026-12-31",
+      "topic": "entertainment",
+      "description": "Singer Lana Del Rey announced two new albums titled Stove and You've Got A Friend.",
+      "source_name": "Hindustan Times"
+    },
+    {
+      "title": "King box office collection day eight reaches 220 crore",
+      "url": "https://www.hindustantimes.com/entertainment/page-5575",
+      "published_date": "2026-12-31",
+      "topic": "entertainment",
+      "description": "The Shah Rukh Khan film King reached a reported 220 crore box office total on day eight.",
+      "source_name": "Hindustan Times"
+    },
+    {
+      "title": "Trump weighs new strikes against Iran as diplomacy stalls",
+      "url": "https://d2dr22b2lm4tvw.cloudfront.net/wsj/2026-12-31/front-page.pdf",
+      "published_date": "2026-12-31",
+      "topic": "current_affairs",
+      "description": "US officials said President Trump was weighing new strikes against Iran after frustration over stalled diplomatic talks and attacks on shipping in the Strait of Hormuz.",
+      "source_name": "The Wall Street Journal"
+    },
+    {
+      "title": "China unveils fresh subsidies for electric and hybrid vehicle purchases",
+      "url": "https://d2dr22b2lm4tvw.cloudfront.net/wsj/2026-12-31/front-page.pdf",
+      "published_date": "2026-12-31",
+      "topic": "current_affairs",
+      "description": "China announced fresh subsidies for electric or hybrid vehicle purchases next year to boost demand in the world's largest electric vehicle market.",
+      "source_name": "The Wall Street Journal"
+    },
+    {
+      "title": "Businesses face higher cyberattack insurance costs as AI crime grows",
+      "url": "https://d2dr22b2lm4tvw.cloudfront.net/wsj/2026-12-31/front-page.pdf",
+      "published_date": "2026-12-31",
+      "topic": "current_affairs",
+      "description": "Businesses are expected to pay more for cyberattack insurance as AI helps criminals carry out intrusions at greater speed and scale.",
+      "source_name": "The Wall Street Journal"
+    },
+    {
+      "title": "Snap agrees to pay up to 500 million dollars to settle claims",
+      "url": "https://d2dr22b2lm4tvw.cloudfront.net/wsj/2026-12-31/front-page.pdf",
+      "published_date": "2026-12-31",
+      "topic": "current_affairs",
+      "description": "Snap agreed to pay up to 500 million dollars and change products to settle claims from states over addictive features and harm to minors.",
+      "source_name": "The Wall Street Journal"
+    },
+    {
+      "title": "Bombay High Court stays OTT ethics and grievance redressal provisions",
+      "url": "https://newznow.in/en/news/20626",
+      "published_date": "2026-12-31",
+      "topic": "current_affairs",
+      "description": "The Bombay High Court stayed provisions under the Information Technology Rules that required OTT platforms to follow an ethics code and three-level grievance redressal mechanism.",
+      "source_name": "NewzNow"
+    },
+    {
+      "title": "NITI Aayog member calls for indigenous technology development movement",
+      "url": "https://www.news9live.com/india/breaking-news-live-updates-todays-news-headlines-december-31-2026-pm-narendra-modi-us-president-donald-trump-us-iran-rahul-gandhi-3038255",
+      "published_date": "2026-12-31",
+      "topic": "current_affairs",
+      "description": "NITI Aayog member Gobardhan Das proposed a SHIVAM framework to accelerate indigenous technology development in semiconductors, green hydrogen, energy storage, biotechnology, aerospace, robotics and artificial intelligence.",
+      "source_name": "News9"
+    }
+  ]
+}

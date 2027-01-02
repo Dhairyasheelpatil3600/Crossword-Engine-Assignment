@@ -10,7 +10,7 @@ from learning.adaptive_optimizer import Strategy
 class CreatorAgent:
     """Create a same-day, source-backed crossword with exactly eight entries."""
     REQUIRED_TOPICS = ("sports", "entertainment", "current_affairs")
-    MAX_GRID_ATTEMPTS = 160
+    MAX_GRID_ATTEMPTS = 36
 
     def __init__(self, strategy: Strategy | None = None):
         self.strategy = strategy or Strategy()
@@ -48,13 +48,13 @@ class CreatorAgent:
         general = sorted(pool, key=lambda c: (-c.familiarity, abs(len(c.answer)-5)))[:220]
         seen, selected, grid = set(), None, None
         attempts = 0
-        for _ in range(2500):
+        for _ in range(180):
             anchor = [rng.choice(groups[t]) for t in self.REQUIRED_TOPICS]
             used = {c.answer.upper() for c in anchor}
             extras_pool = [c for c in general if c.answer.upper() not in used]
             if len(extras_pool) < 5:
                 continue
-            extras = rng.sample(extras_pool[:160], 5)
+            extras = rng.sample(extras_pool[:80], 5)
             combo = anchor + extras
             answers = [c.answer.upper() for c in combo]
             signature = tuple(sorted(answers))

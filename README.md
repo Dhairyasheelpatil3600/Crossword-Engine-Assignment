@@ -33,3 +33,11 @@ Place real dated article batches at `data/news/YYYY-MM-DD.json`. Format and assi
 - `data/news/`, `data/puzzles/`, `data/logs/`: JSON-backed persistence
 
 **Storage note:** The supplied backend is file/JSON-backed; it does not include a relational database. The frontend and API are connected to this existing storage and engine rather than inventing a separate database.
+
+## Fast API + frontend deployment
+- Backend start command: `uvicorn api:app --host 0.0.0.0 --port $PORT`
+- Configure `NEWSAPI_KEY` only in the hosting provider's secret environment settings if live historical NewsAPI access is available.
+- Frontend build command: `cd frontend && npm install && npm run build`
+- Set `VITE_API_URL` in the frontend build environment to `https://YOUR-BACKEND-HOST/api`.
+- Training and final evaluation run as background jobs. The frontend polls `/api/jobs/{job_id}` for progress.
+- LLM clue generation and LLM player simulation are disabled by default for fast deterministic runs. Enable with `CROSSWORDIQ_ENABLE_LLM_CLUES=true` or `CROSSWORDIQ_ENABLE_LLM_SIMULATION=true` only when needed.

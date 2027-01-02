@@ -47,10 +47,11 @@ def _attempt_guess(word, persona, private_context, grid):
     context = _context_for(word, persona, private_context)
     length = len(word["answer_placeholder"])
     api_key = os.getenv("OPENAI_API_KEY")
-    if api_key:
+    use_llm = os.getenv("CROSSWORDIQ_ENABLE_LLM_SIMULATION", "").lower() in {"1", "true", "yes"}
+    if api_key and use_llm:
         try:
             from openai import OpenAI
-            client = OpenAI(api_key=api_key)
+            client = OpenAI(api_key=api_key, timeout=8.0, max_retries=0)
             res = client.chat.completions.create(
                 model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
                 temperature=.2,
